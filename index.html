@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClipPulse — TikTok Style Short Reel Feed</title>
+<style>
+  :root {
+    --bg: #050508;
+    --card: #101118;
+    --card2: #090a0f;
+    --line: #232636;
+    --text: #ffffff;
+    --muted: #a1a1aa;
+    --rose: #ff2b55;
+    --cyan: #25f4ee;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 10px; padding-bottom: 36px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(5, 5, 8, 0.9); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .brand { font-size: 17px; font-weight: 900; letter-spacing: 0.3px; }
+  .brand span { color: var(--rose); }
+
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 12px;
+    font-size: 12px; font-weight: 800; color: #fff; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-rose { background: linear-gradient(135deg, #ff2b55, #e11d48); }
+  .btn-sub { background: #181a24; border: 1px solid #2d3247; color: #e4e4e7; }
+  .btn-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #090d16; }
+
+  .post-box {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px; margin-bottom: 12px; display: none;
+  }
+  label { display: block; font-size: 11px; color: var(--muted); margin: 7px 0 3px; font-weight: 700; }
+  input {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid #2a2e42; border-radius: 9px; padding: 9px 10px; font-size: 13px;
+  }
+
+  .feed { display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; }
+
+  .reel-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+  }
+  .reel-head {
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .creator { font-weight: 800; font-size: 13px; }
+  .tag {
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: rgba(37, 244, 238, 0.12); color: var(--cyan); border: 1px solid rgba(37, 244, 238, 0.35);
+  }
+  .tag-ad {
+    background: rgba(251, 191, 36, 0.15); color: #fde68a; border-color: rgba(251, 191, 36, 0.45);
+  }
+
+  .video-wrap {
+    position: relative; background: #000; width: 100%; aspect-ratio: 9 / 12; max-height: 440px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; }
+
+  .reel-caption { padding: 10px 12px 6px; font-size: 13px; color: #e4e4e7; line-height: 1.45; }
+
+  .actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    padding: 8px 12px 12px;
+  }
+  .act-btn {
+    background: #171923; border: 1px solid #2b2f45; color: #f4f4f5;
+    border-radius: 9px; padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .act-btn.liked { border-color: var(--rose); color: #ff758f; background: rgba(255, 43, 85, 0.14); }
+
+  .cmt-area { padding: 0 12px 12px; display: none; }
+  .cmt-list { font-size: 12px; color: #d4d4d8; margin-bottom: 8px; max-height: 90px; overflow-y: auto; }
+  .cmt-item { background: #0a0b10; border: 1px solid #1f2230; border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Clip<span>Pulse</span> <span style="font-size:10px; color:#25f4ee;">REELS</span></div>
+  <div style="display:flex; gap:6px;">
+    <button class="btn btn-sub" onclick="togglePostBox()">+ Add Reel</button>
+    <a class="btn btn-gold" href="https://wa.me/923258081113?text=Salam%20Talha%2C%20mujhe%20ClipPulse%20par%20promotion%20ya%20custom%20page%20banwana%20hai" target="_blank" rel="noopener">Promote / Earn</a>
+  </div>
+</div>
+
+<div id="postBox" class="post-box" style="max-width:480px; margin:0 auto 12px;">
+  <div style="font-size:13px; font-weight:800; color:#25f4ee;">Post New Short Clip To Feed</div>
+  <label>Creator / Page Name</label>
+  <input type="text" id="cName" placeholder="e.g. @talhakhan" />
+
+  <label>Caption & Hashtags</label>
+  <input type="text" id="cCap" placeholder="e.g. Late night edit & vibe #reels #trending" />
+
+  <label>Direct MP4 Video URL (Optional)</label>
+  <input type="text" id="cUrl" placeholder="https://example.com/clip.mp4" />
+
+  <label>Or Select Video From Phone</label>
+  <input type="file" id="cFile" accept="video/*" />
+
+  <div style="margin-top:10px;">
+    <button class="btn btn-rose" style="width:100%; padding:11px;" onclick="publishReel()">Publish To Feed</button>
+  </div>
+</div>
+
+<div id="feedList" class="feed"></div>
+
+<script>
+  const reels = [
+    {
+      id: 1,
+      creator: "@talhakhan",
+      tag: "TRENDING",
+      isAd: false,
+      caption: "Fast edits, clean transitions & daily creator grind #reels #creator",
+      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      likes: 128,
+      liked: false,
+      comments: ["Clean vibe!", "Keep posting 🔥"]
+    },
+    {
+      id: 2,
+      creator: "Sponsored • Creator Boost",
+      tag: "SPONSORED / EARN",
+      isAd: true,
+      caption: "Apna page, product, ya custom web app banwana hai? Direct WhatsApp par order karein!",
+      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      likes: 94,
+      liked: false,
+      comments: ["Fast delivery & clean work"]
+    },
+    {
+      id: 3,
+      creator: "@vibe_studio",
+      tag: "FOR YOU",
+      isAd: false,
+      caption: "Weekend energy & slow-mo highlights #vibe #shorts",
+      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      likes: 215,
+      liked: false,
+      comments: ["🔥 Awesome"]
+    }
+  ];
+
+  function togglePostBox() {
+    const box = document.getElementById("postBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  function publishReel() {
+    const creator = document.getElementById("cName").value.trim() || "@creator";
+    const caption = document.getElementById("cCap").value.trim() || "New short clip #reels";
+    const urlInput = document.getElementById("cUrl").value.trim();
+    const fileInput = document.getElementById("cFile").files && document.getElementById("cFile").files[0];
+
+    let videoSrc = reels[0].src;
+    if (fileInput) {
+      videoSrc = URL.createObjectURL(fileInput);
+    } else if (urlInput) {
+      videoSrc = urlInput;
+    }
+
+    reels.unshift({
+      id: Date.now(),
+      creator,
+      tag: "NEW REEL",
+      isAd: false,
+      caption,
+      src: videoSrc,
+      likes: 1,
+      liked: false,
+      comments: []
+    });
+
+    document.getElementById("cName").value = "";
+    document.getElementById("cCap").value = "";
+    document.getElementById("cUrl").value = "";
+    document.getElementById("cFile").value = "";
+    document.getElementById("postBox").style.display = "none";
+    renderFeed();
+  }
+
+  function toggleLike(id) {
+    const r = reels.find(x => x.id === id);
+    if (!r) return;
+    r.liked = !r.liked;
+    r.likes += r.liked ? 1 : -1;
+    renderFeed();
+  }
+
+  function toggleComments(id) {
+    const el = document.getElementById("cmt-" + id);
+    if (!el) return;
+    el.style.display = el.style.display === "block" ? "none" : "block";
+  }
+
+  function addComment(id) {
+    const inp = document.getElementById("cinp-" + id);
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const r = reels.find(x => x.id === id);
+    if (!r) return;
+    r.comments.push(txt);
+    inp.value = "";
+    renderFeed();
+    document.getElementById("cmt-" + id).style.display = "block";
+  }
+
+  async function shareReel(r) {
+    const msg = `${r.creator}: ${r.caption}\nWatch on ClipPulse: ${window.location.href}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "ClipPulse Reel", text: msg });
+        return;
+      } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(msg);
+      alert("Reel link & caption copy ho gaya!");
+    } catch (_) {
+      alert(msg);
+    }
+  }
+
+  function renderFeed() {
+    const container = document.getElementById("feedList");
+    container.innerHTML = "";
+
+    reels.forEach(r => {
+      const card = document.createElement("div");
+      card.className = "reel-card";
+      card.innerHTML = `
+        <div class="reel-head">
+          <span class="creator">${r.creator}</span>
+          <span class="tag ${r.isAd ? "tag-ad" : ""}">${r.tag}</span>
+        </div>
+        <div class="video-wrap">
+          <video src="${r.src}" controls playsinline loop preload="metadata"></video>
+        </div>
+        <div class="reel-caption">${r.caption}</div>
+        <div class="actions">
+          <button class="act-btn ${r.liked ? "liked" : ""}" onclick="toggleLike(${r.id})">♥ ${r.likes}</button>
+          <button class="act-btn" onclick="toggleComments(${r.id})">💬 ${r.comments.length}</button>
+          <button class="act-btn" onclick='shareReel(${JSON.stringify({ creator: r.creator, caption: r.caption })})'>↗ Share</button>
+          <a class="act-btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center; color:#fde68a;" href="https://wa.me/923258081113?text=Salam%20Talha%2C%20mujhe%20reel%20promotion%20ya%20custom%20page%20chahiye" target="_blank" rel="noopener">★ Boost</a>
+        </div>
+        <div id="cmt-${r.id}" class="cmt-area">
+          <div class="cmt-list">
+            ${r.comments.map(c => `<div class="cmt-item">${c}</div>`).join("") || `<div style="color:#71717a;">Abhi koi comment nahi</div>`}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cinp-${r.id}" placeholder="Write a comment..." />
+            <button class="btn btn-rose" onclick="addComment(${r.id})">Send</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  renderFeed();
+</script>
+</body>
+</html>
